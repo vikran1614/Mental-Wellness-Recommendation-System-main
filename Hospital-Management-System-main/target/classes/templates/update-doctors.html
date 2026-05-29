@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Update Doctors</title>
+
+    <!-- CSS Styling -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1, h2 {
+            color: #2575fc;
+            text-align: center;
+        }
+
+        form {
+            max-width: 500px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #2575fc;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #1a5bdc;
+        }
+
+        ul {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0;
+            list-style-type: none;
+        }
+
+        li {
+            background-color: #fff;
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2575fc;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <!-- JS Optional: Highlight newly added doctor -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("Update Doctors page loaded");
+        });
+    </script>
+</head>
+<body>
+    <h1>Update Doctors List</h1>
+
+    <!-- Form to add a new doctor -->
+    <form action="#" th:action="@{/admin/update-doctors}" th:object="${doctor}" method="post">
+        <label for="name">Doctor Name:</label>
+        <input type="text" id="name" name="name" th:field="*{name}" required>
+        <br>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" th:field="*{email}" required>
+        <br>
+
+        <label for="department">Department:</label>
+        <input type="text" id="department" name="department" th:field="*{department}" required>
+        <br>
+
+        <button type="submit">Add Doctor</button>
+    </form>
+
+    <h2>Doctors List</h2>
+    <ul>
+        <li th:each="doc : ${doctors}">
+            <span th:text="${doc.name}"></span> - 
+            <span th:text="${doc.email}"></span> - 
+            <span th:text="${doc.department}"></span>
+        </li>
+    </ul>
+
+    <a href="/">Back to Home</a>
+</body>
+</html>

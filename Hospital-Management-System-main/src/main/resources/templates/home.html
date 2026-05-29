@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Home</title>
+
+    <!-- Modern CSS -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 28px;
+            color: #2575fc;
+        }
+
+        form, a {
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            padding: 10px 12px;
+            margin-top: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #2575fc;
+            outline: none;
+            box-shadow: 0 0 5px rgba(37,117,252,0.5);
+        }
+
+        button {
+            background-color: #2575fc;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #1a5bdc;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2575fc;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        div {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 22px;
+                text-align: center;
+            }
+
+            form, a {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <!-- JS: Optional: warn if date is in the past -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const apiForm = document.getElementById("apiForm");
+            if(apiForm){
+                apiForm.addEventListener("submit", function(event){
+                    const dateInput = document.getElementById("eventDateTime").value;
+                    const today = new Date().toISOString().split('T')[0];
+                    if(dateInput < today){
+                        alert("Please select a valid future date for appointment.");
+                        event.preventDefault();
+                    }
+                });
+            }
+        });
+    </script>
+</head>
+<body>
+    <h1>Welcome, <span th:text="${username}"></span>!</h1>
+
+    <!-- Link for users to view doctors -->
+    <a href="/doctors">View Doctors</a>
+
+    <div th:if="${!isAdmin}">
+        <!-- Show user-only link -->
+        <form id="apiForm" th:action="@{/alldoctors}" method="get">
+            <!-- Set the username as patient name-->
+            <input type="hidden" th:name="patientName" th:value="${username}" />
+        
+            <label for="eventDateTime">Enter Date for Appointment:</label>
+            <input type="date" id="eventDateTime" name="eventDateTime" required>
+            <button type="submit">Submit</button>
+        </form>
+
+        <form id="appointmentForm" th:action="@{/appointments}" method="get">
+            <!-- Set the username as patient name-->
+            <input type="hidden" th:name="userName" th:value="${username}" />
+            <button type="submit">Get My Appointments</button>
+        </form>
+    </div>
+
+    <!-- Show admin-only link -->
+    <div th:if="${isAdmin}">
+        <form id="allappointmentForm" th:action="@{/allappointments}" method="get">
+            <!-- Set the username as patient name-->
+            <input type="hidden" th:name="userName" th:value="${username}" />
+            <button type="submit">Get All Appointments</button>
+        </form>
+
+        <!-- Link for admin to update doctors list -->
+        <a href="/admin/update-doctors">Update Doctors List</a>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctors List</title>
+
+    <!-- CSS Styling -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1 {
+            color: #2575fc;
+            text-align: center;
+        }
+
+        ul {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0;
+            list-style-type: none;
+        }
+
+        li {
+            background-color: #fff;
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2575fc;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <!-- Optional JS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("Doctors List page loaded");
+        });
+    </script>
+</head>
+<body>
+    <h1>Doctors List</h1>
+
+    <ul>
+        <li th:each="doc : ${doctors}">
+            <span th:text="${doc.name}"></span> - 
+            <span th:text="${doc.email}"></span> - 
+            <span th:text="${doc.department}"></span>
+        </li>
+    </ul>
+
+    <a href="/">Back to Home</a>
+</body>
+</html>
