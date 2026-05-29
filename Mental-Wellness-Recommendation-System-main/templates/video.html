@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Videos - Mental Health Recommendations</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4e 100%);
+      color: #fff;
+      margin: 0;
+      padding: 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      color: #ff6b81;
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    h2 {
+      color: #ffb3c1;
+      font-size: 1.8em;
+      margin: 20px 0 10px;
+    }
+    .navbar {
+      width: 100%;
+      max-width: 1000px;
+      background: #2a2a4e;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+    .navbar a {
+      color: #ff8fa3;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.1em;
+      padding: 10px 15px;
+      transition: color 0.3s, background 0.3s;
+      border-radius: 5px;
+    }
+    .navbar a:hover {
+      color: #fff;
+      background: #ff6b81;
+    }
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .section {
+      background: #2a2a4e;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+    }
+    .section:hover {
+      transform: translateY(-5px);
+    }
+    iframe {
+      width: 100%;
+      height: 200px;
+      border-radius: 10px;
+      border: none;
+      margin: 10px 0;
+    }
+    .error-message {
+      color: #ff6b81;
+      font-style: italic;
+    }
+    @media (max-width: 600px) {
+      body { padding: 20px; }
+      h1 { font-size: 1.8em; }
+      h2 { font-size: 1.4em; }
+      .section { padding: 15px; }
+      iframe { height: 150px; }
+      .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .navbar a {
+        font-size: 1em;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <a href="/video">Video</a>
+    <a href="/books">Books</a>
+    <a href="/journal">Journals</a>
+    <a href="/games">Games</a>
+    <a href="/aboutus">About Us</a>
+  </div>
+
+  <div class="container">
+    <h1>Recommended Videos</h1>
+    <div id="videos-container" class="section">
+      <h2>Videos for Your Mental Wellness</h2>
+      <div id="videos"></div>
+    </div>
+  </div>
+
+  <script>
+    const YOUTUBE_API_KEY = ""; // 🔑 replace with your valid YouTube Data API v3 key
+
+    const severityKeywords = {
+      "anxiety": {
+        low: ["anxiety tips", "calm mind"],
+        moderate: ["mindfulness for anxiety", "anxiety management"],
+        high: ["overcome anxiety", "anxiety therapy"]
+      },
+      "stress": {
+        low: ["stress relief tips", "relaxation techniques"],
+        moderate: ["stress relief exercises", "meditation for stress"],
+        high: ["stress management", "stress therapy"]
+      },
+      "suicide": {
+        low: ["mental health support", "positive thinking"],
+        moderate: ["suicide prevention", "mental health awareness"],
+        high: ["suicide prevention hotline", "crisis intervention"]
+      },
+      "addiction": {
+        low: ["healthy habits", "self-control tips"],
+        moderate: ["overcome addiction", "addiction support"],
+        high: ["rehabilitation tips", "addiction recovery"]
+      },
+      "loneliness": {
+        low: ["social activities", "connection tips"],
+        moderate: ["overcome loneliness", "social connection tips"],
+        high: ["loneliness therapy", "community support"]
+      },
+      "personality": {
+        low: ["self-awareness", "emotional intelligence"],
+        moderate: ["therapy tips", "mental health awareness"],
+        high: ["personality disorder therapy", "behavioral therapy"]
+      },
+      "sleep": {
+        low: ["sleep tips", "bedtime routine"],
+        moderate: ["sleep hygiene", "better sleep tips"],
+        high: ["sleep therapy", "insomnia treatment"]
+      }
+    };
+
+    // Get predicted issue and answers from localStorage (fallback to stress/low)
+    const predictedIssue = localStorage.getItem("predictedIssue")?.toLowerCase() || "stress";
+    const quizAnswers = JSON.parse(localStorage.getItem("quizAnswers")) || [0, 0, 0, 0, 0, 0, 0];
+    const questionMapping = {
+      "anxiety": 0,
+      "stress": 1,
+      "suicide": 2,
+      "addiction": 3,
+      "loneliness": 4,
+      "personality": 5,
+      "sleep": 6
+    };
+    const primaryQuestionIndex = questionMapping[predictedIssue] ?? 0;
+    const primaryAnswer = quizAnswers[primaryQuestionIndex] ?? 0;
+    const severity = primaryAnswer >= 2 ? "high" : primaryAnswer === 1 ? "moderate" : "low";
+
+    // Fetch YouTube videos based on severity
+    async function fetchVideos() {
+      const container = document.getElementById("videos");
+      container.innerHTML = "<p>Loading videos...</p>";
+
+      const keywords = severityKeywords[predictedIssue]?.[severity] || ["mental health"];
+
+      container.innerHTML = ""; // clear loading
+
+      for (let keyword of keywords) {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=2&q=${encodeURIComponent(keyword)}&key=${YOUTUBE_API_KEY}`;
+
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.error) {
+            container.innerHTML += `<p class="error-message">API Error: ${data.error.message}</p>`;
+            continue;
+          }
+
+          if (data.items && data.items.length > 0) {
+            data.items.forEach(item => {
+              const iframe = document.createElement("iframe");
+              iframe.src = `https://www.youtube.com/embed/${item.id.videoId}`;
+              iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+              iframe.allowFullscreen = true;
+              container.appendChild(iframe);
+            });
+          } else {
+            container.innerHTML += `<p class="error-message">No videos found for "${keyword}".</p>`;
+          }
+        } catch (err) {
+          container.innerHTML += `<p class="error-message">Request failed for "${keyword}": ${err.message}</p>`;
+        }
+      }
+    }
+
+    // Initialize
+    fetchVideos();
+  </script>
+</body>
+</html>
